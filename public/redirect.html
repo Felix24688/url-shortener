@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Weiterleitung – url.worldbereiser.de</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #06080c;
+      --surface: #141a25;
+      --border: rgba(234, 224, 208, 0.2);
+      --text: #f7f8fa;
+      --muted: #9aa7bc;
+      --sand: #eae0d0;
+      --sky: #7dd3fc;
+      --danger: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      padding: 32px 28px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      text-align: center;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--sand);
+    }
+    .spinner {
+      width: 34px;
+      height: 34px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      border: 3px solid rgba(234, 224, 208, 0.2);
+      border-top-color: var(--sand);
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+    p {
+      margin: 0 0 20px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--muted);
+      word-break: break-word;
+    }
+    .target-preview {
+      display: inline-block;
+      margin-bottom: 18px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #0d1119;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--sky);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 18px;
+      border-radius: 12px;
+      background: var(--sand);
+      color: #0b0d11;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .btn:hover { background: #f5efe4; }
+    .badge-error {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(248, 113, 113, 0.15);
+      color: #fecaca;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">
+      <img src="/assets/icons/logo-mark.png" alt="" width="28" height="21" />
+      <span>url.worldbereiser.de</span>
+    </div>
+
+    <div id="state-loading">
+      <div class="spinner" aria-hidden="true"></div>
+      <h1>Weiterleitung läuft…</h1>
+      <p id="loading-sub">Zieladresse wird aus der Datenbank geladen.</p>
+    </div>
+
+    <div id="state-error" hidden>
+      <div class="badge-error" id="error-badge">Hinweis</div>
+      <h1 id="error-title">Kurzlink nicht gefunden</h1>
+      <p id="error-desc">Dieser Kurzlink existiert nicht oder wurde falsch eingegeben.</p>
+      <a class="btn" href="/">Neuen Kurzlink erstellen</a>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      updateDoc,
+      increment,
+      serverTimestamp,
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore-lite.js";
+    import { loadFirebaseConfig } from "/firebase-config.js";
+
+    const loadingEl = document.getElementById("state-loading");
+    const loadingSubEl = document.getElementById("loading-sub");
+    const errorEl = document.getElementById("state-error");
+    const errorBadgeEl = document.getElementById("error-badge");
+    const errorTitleEl = document.getElementById("error-title");
+    const errorDescEl = document.getElementById("error-desc");
+
+    function showError(badge, title, desc) {
+      loadingEl.hidden = true;
+      errorBadgeEl.textContent = badge;
+      errorTitleEl.textContent = title;
+      errorDescEl.textContent = desc;
+      errorEl.hidden = false;
+      document.title = `${title} – url.worldbereiser.de`;
+    }
+
+    function isSafeHttpUrl(value) {
+      try {
+        const parsed = new URL(value);
+        return parsed.protocol === "http:" || parsed.protocol === "https:";
+      } catch {
+        return false;
+      }
+    }
+
+    async function runRedirect() {
+      const rawPath = window.location.pathname.replace(/^\/+|\/+$/g, "");
+      if (!rawPath) {
+        window.location.replace("/");
+        return;
+      }
+
+      // Classic "+" preview trick: /my-slug+ opens the stats & target preview without counting a click
+      if (rawPath.endsWith("+")) {
+        const cleanSlug = decodeURIComponent(rawPath.slice(0, -1)).trim().toLowerCase();
+        window.location.replace(`/?stats=${encodeURIComponent(cleanSlug)}`);
+        return;
+      }
+
+      const slug = decodeURIComponent(rawPath).trim().toLowerCase();
+      if (!/^[a-z0-9][a-z0-9_-]{1,47}$/.test(slug)) {
+        showError("Ungültiger Link", "Kurzlink nicht gefunden", `Der Pfad „/${rawPath}“ ist kein gültiger Kurzlink.`);
+        return;
+      }
+
+      try {
+        const firebaseConfig = await loadFirebaseConfig();
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const ref = doc(db, "links", slug);
+        const snap = await getDoc(ref);
+
+        if (!snap.exists()) {
+          showError("404", "Kurzlink nicht gefunden", `Für „/${slug}“ existiert aktuell keine Weiterleitung.`);
+          return;
+        }
+
+        const data = snap.data();
+
+        // Check expiration
+        if (data.expiresAt) {
+          const expDate = typeof data.expiresAt.toDate === "function"
+            ? data.expiresAt.toDate()
+            : new Date(data.expiresAt);
+          if (expDate.getTime() <= Date.now()) {
+            const formatted = expDate.toLocaleString("de-DE", {
+              dateStyle: "medium",
+              timeStyle: "short",
+            });
+            showError(
+              "Abgelaufen",
+              "Dieser Kurzlink ist abgelaufen",
+              `Der Link „/${slug}“ war bis zum ${formatted} gültig und leitet nicht mehr weiter.`
+            );
+            return;
+          }
+        }
+
+        if (!isSafeHttpUrl(data.url)) {
+          showError("Ungültig", "Zieladresse nicht sicher", "Die hinterlegte Ziel-URL konnte nicht geöffnet werden.");
+          return;
+        }
+
+        loadingSubEl.textContent = `Du wirst weitergeleitet zu ${new URL(data.url).hostname}…`;
+
+        // Atomically increment click counter (with short safety timeout so slow networks never block redirect)
+        try {
+          await Promise.race([
+            updateDoc(ref, {
+              clicks: increment(1),
+              lastClickedAt: serverTimestamp(),
+            }),
+            new Promise((resolve) => setTimeout(resolve, 650)),
+          ]);
+        } catch {
+          // Never block user navigation if click tracking fails
+        }
+
+        window.location.replace(data.url);
+      } catch (err) {
+        console.error(err);
+        showError(
+          "Verbindungsfehler",
+          "Kurzlink konnte nicht geladen werden",
+          "Bitte prüfe deine Internetverbindung und versuche es erneut."
+        );
+      }
+    }
+
+    runRedirect();
+  </script>
+</body>
+</html>

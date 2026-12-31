@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WOrLdBEReiser URL Shortener – Kurzlinks &amp; QR-Codes unter url.worldbereiser.de</title>
+  <meta
+    name="description"
+    content="Kürze lange URLs unter url.worldbereiser.de mit Wunsch-Slug, Ablaufdatum, Live-Klick-Zähler und sofortigem QR-Code-Download als PNG oder SVG."
+  />
+  <meta name="theme-color" content="#0b0d11" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="WB URL" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="WOrLdBEReiser URL Shortener" />
+  <meta
+    property="og:description"
+    content="Kurzlinks unter url.worldbereiser.de mit Wunsch-Slug, Ablaufdatum, Klick-Zähler und QR-Code (PNG & SVG)."
+  />
+  <meta property="og:url" content="https://url.worldbereiser.de/" />
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar" id="top">
+    <div class="container topbar-inner">
+      <a class="brand" href="/" aria-label="WOrLdBEReiser URL Shortener Startseite">
+        <img
+          class="brand-logo"
+          src="./assets/icons/logo-mark.png"
+          alt="WOrLdBEReiser Logo"
+          width="40"
+          height="30"
+        />
+        <span class="brand-text">
+          <span class="brand-eyebrow">WOrLdBEReiser</span>
+          <span class="brand-title">URL Shortener</span>
+        </span>
+      </a>
+
+      <nav class="topbar-nav" aria-label="Navigation">
+        <a
+          class="nav-link"
+          href="https://apps.worldbereiser.de/"
+          target="_blank"
+          rel="noopener noreferrer"
+          id="nav-appstore"
+        >
+          Appstore
+          <svg class="icon-xs" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M5 11L11 5M11 5H6M11 5V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+        <a
+          class="nav-link nav-link-hide-sm"
+          href="https://github.com/Felix24688/url-shortener"
+          target="_blank"
+          rel="noopener noreferrer"
+          id="nav-github"
+        >
+          GitHub
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container">
+      <section class="hero">
+        <h1>Kurzlinks &amp; QR-Codes in Sekunden</h1>
+        <p class="hero-lead">
+          Verkürze beliebige Web-Adressen auf <code>url.worldbereiser.de</code> – mit Wunsch-Slug, optionalem Ablaufdatum, Klick-Zähler und hochauflösendem QR-Code als PNG oder SVG.
+        </p>
+      </section>
+
+      <section class="workspace-grid" aria-label="URL-Shortener und Ergebnis">
+        <!-- Link Creator Form -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Neuen Kurzlink erstellen</h2>
+              <p class="panel-subtitle">Ziel-URL einfügen, optional anpassen und sofort teilen.</p>
+            </div>
+          </div>
+
+          <form id="shorten-form" class="form-stack" novalidate>
+            <div class="field">
+              <div class="field-label-row">
+                <label class="field-label" for="input-url">Ziel-URL</label>
+                <span class="field-hint">http:// oder https://</span>
+              </div>
+              <input
+                id="input-url"
+                name="url"
+                type="url"
+                class="input-control"
+                placeholder="https://beispiel.de/sehr-langer-link?utm_source=..."
+                autocomplete="off"
+                spellcheck="false"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <div class="field-label-row">
+                <label class="field-label" for="input-slug">Wunsch-Slug (optional)</label>
+                <span class="field-hint">Leer lassen für Zufallscode</span>
+              </div>
+              <div class="slug-input-group">
+                <span class="slug-prefix">url.worldbereiser.de/</span>
+                <input
+                  id="input-slug"
+                  name="slug"
+                  type="text"
+                  class="slug-input"
+                  placeholder="z.b. sommer-2026"
+                  maxlength="48"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <button
+                  type="button"
+                  id="btn-random-slug"
+                  class="slug-random-btn"
+                  title="Zufälligen Slug vorschlagen"
+                >
+                  <svg class="icon-xs" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M2.5 4.5h2.2c1.2 0 2 .6 2.8 1.8l1.6 2.4c.8 1.2 1.6 1.8 2.8 1.8h1.6M11.8 8.7l1.7 1.8-1.7 1.8M2.5 11.5h2.2c1 0 1.7-.4 2.3-1.2M9.2 6.2c.6-.8 1.3-1.7 2.7-1.7h1.6M11.8 2.7l1.7 1.8-1.7 1.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  Zufall
+                </button>
+              </div>
+              <div id="slug-status" class="slug-status" aria-live="polite"></div>
+            </div>
+
+            <div class="field">
+              <div class="field-label-row">
+                <span class="field-label">Ablaufdatum</span>
+                <span class="field-hint">Optional automatisch deaktivieren</span>
+              </div>
+              <div class="expiry-pills" id="expiry-pills" role="radiogroup" aria-label="Ablaufdatum wählen">
+                <button type="button" class="pill-btn is-active" data-expiry="never" role="radio" aria-checked="true">Nie</button>
+                <button type="button" class="pill-btn" data-expiry="24h" role="radio" aria-checked="false">24 Std.</button>
+                <button type="button" class="pill-btn" data-expiry="7d" role="radio" aria-checked="false">7 Tage</button>
+                <button type="button" class="pill-btn" data-expiry="30d" role="radio" aria-checked="false">30 Tage</button>
+                <button type="button" class="pill-btn" data-expiry="custom" role="radio" aria-checked="false">Datum wählen</button>
+              </div>
+              <div class="custom-expiry-wrap" id="custom-expiry-wrap" hidden>
+                <input
+                  id="input-expiry-custom"
+                  type="datetime-local"
+                  class="input-control"
+                  aria-label="Benutzerdefiniertes Ablaufdatum"
+                />
+              </div>
+            </div>
+
+            <div id="form-error" class="form-error" role="alert" hidden></div>
+
+            <button type="submit" id="btn-shorten" class="btn btn-primary">
+              <svg class="icon-sm" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M8.5 11.5L11.5 8.5M7 14.5L5.5 16a3.536 3.536 0 01-5-5L2 9.5m11-4L14.5 4a3.536 3.536 0 115 5L18 10.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(1 1) scale(0.9)"/>
+              </svg>
+              <span id="btn-shorten-label">Kurzlink &amp; QR-Code erzeugen</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Result & QR Code Studio -->
+        <div class="panel" id="result-panel" aria-live="polite">
+          <div class="result-empty" id="result-empty">
+            <div class="result-empty-qr" id="placeholder-qr" aria-hidden="true"></div>
+            <h3>Bereit für deinen ersten Link</h3>
+            <p>
+              Sobald du links eine URL kürzt, erscheinen hier dein fertiger Kurzlink, der Live-Klick-Zähler und dein QR-Code zum Herunterladen.
+            </p>
+          </div>
+
+          <div class="result-active" id="result-active" hidden>
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Dein Kurzlink ist live</h2>
+                <p class="panel-subtitle" id="result-created-label">Gerade erstellt</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-refresh-result" title="Klick-Zähler aktualisieren">
+                <svg class="icon-xs" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M13.5 8a5.5 5.5 0 11-1.4-3.67M13.5 2.5v2.8h-2.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Aktualisieren
+              </button>
+            </div>
+
+            <div class="short-url-box">
+              <a id="result-short-link" class="short-url-link" href="#" target="_blank" rel="noopener noreferrer"></a>
+            </div>
+
+            <div class="result-actions">
+              <button type="button" id="btn-copy-url" class="btn btn-accent">
+                <svg class="icon-sm" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <rect x="7" y="7" width="9.5" height="9.5" rx="2" stroke="currentColor" stroke-width="1.6"/>
+                  <path d="M13 7V5a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2" stroke="currentColor" stroke-width="1.6"/>
+                </svg>
+                Link kopieren
+              </button>
+              <a id="btn-open-url" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer" title="Kurzlink testen">
+                Öffnen
+              </a>
+              <button type="button" id="btn-share-url" class="btn btn-secondary" title="Teilen" hidden>
+                Teilen
+              </button>
+            </div>
+
+            <div class="result-meta">
+              <span class="meta-chip meta-chip-clicks" id="result-clicks-chip">0 Klicks</span>
+              <span class="meta-chip" id="result-expiry-chip">Läuft nie ab</span>
+              <span class="meta-chip meta-chip-target" id="result-target-chip" title=""></span>
+            </div>
+
+            <div class="qr-stage">
+              <div class="qr-preview-frame" id="qr-preview-frame"></div>
+
+              <div class="qr-controls-row">
+                <div class="swatch-group" id="qr-swatches" role="group" aria-label="QR-Code Farbschema">
+                  <button type="button" class="swatch-btn is-active" data-theme="classic" style="background: linear-gradient(135deg, #ffffff 50%, #0b0d11 50%);" title="Klassisch (Schwarz/Weiß)" aria-label="Klassisch"></button>
+                  <button type="button" class="swatch-btn" data-theme="nightSand" style="background: linear-gradient(135deg, #0e131d 50%, #eae0d0 50%);" title="WOrLdBEReiser Nacht & Sand" aria-label="Nacht und Sand"></button>
+                  <button type="button" class="swatch-btn" data-theme="ocean" style="background: linear-gradient(135deg, #ffffff 50%, #0c4a6e 50%);" title="Ozean-Blau" aria-label="Ozean-Blau"></button>
+                  <button type="button" class="swatch-btn" data-theme="inverted" style="background: linear-gradient(135deg, #06080c 50%, #f7f8fa 50%);" title="Dark Mode" aria-label="Dark Mode"></button>
+                </div>
+
+                <button type="button" class="toggle-chip" id="btn-qr-rounded" aria-pressed="false">
+                  Abgerundet
+                </button>
+                <button type="button" class="toggle-chip is-active" id="btn-qr-label" aria-pressed="true">
+                  PNG mit URL
+                </button>
+              </div>
+
+              <div class="qr-downloads">
+                <button type="button" id="btn-download-png" class="btn btn-secondary btn-sm">
+                  <svg class="icon-xs" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M8 2.5v7.5m0 0L5.2 7.2M8 10l2.8-2.8M2.5 12.5h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  PNG (1024 px)
+                </button>
+                <button type="button" id="btn-download-svg" class="btn btn-secondary btn-sm">
+                  <svg class="icon-xs" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M8 2.5v7.5m0 0L5.2 7.2M8 10l2.8-2.8M2.5 12.5h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  SVG (Vektor)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Secondary Workspace: History & Stats Lookup -->
+      <section class="secondary-section" id="stats">
+        <div class="tabs-bar">
+          <div class="tab-group" role="tablist" aria-label="Verlauf und Statistik">
+            <button type="button" class="tab-btn is-active" id="tab-history" role="tab" aria-selected="true" aria-controls="panel-history">
+              Deine Links (<span id="history-count">0</span>)
+            </button>
+            <button type="button" class="tab-btn" id="tab-lookup" role="tab" aria-selected="false" aria-controls="panel-lookup">
+              Klick-Statistik &amp; Ziel-Check
+            </button>
+          </div>
+
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-refresh-history">
+            <svg class="icon-xs" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M13.5 8a5.5 5.5 0 11-1.4-3.67M13.5 2.5v2.8h-2.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Klicks synchronisieren
+          </button>
+        </div>
+
+        <div class="panel tab-panel" id="panel-history" role="tabpanel" aria-labelledby="tab-history">
+          <div id="history-list" class="history-list">
+            <div class="history-empty">
+              Noch keine Links in diesem Browser erstellt. Alle deine erstellten Kurzlinks erscheinen automatisch hier inklusive Live-Klick-Zähler.
+            </div>
+          </div>
+        </div>
+
+        <div class="panel tab-panel" id="panel-lookup" role="tabpanel" aria-labelledby="tab-lookup" hidden>
+          <p class="panel-subtitle" style="margin-top: 0; margin-bottom: 14px;">
+            Prüfe Klicks, Ziel-URL und Ablaufstatus eines beliebigen Kurzlinks (Tipp: Hänge ein <code>+</code> an jeden Link an, z. B. <code>url.worldbereiser.de/slug+</code>).
+          </p>
+          <form id="lookup-form" class="stats-search-form">
+            <input
+              id="input-lookup"
+              type="text"
+              class="input-control"
+              placeholder="Slug oder volle Kurz-URL eingeben (z. B. sommer-2026)"
+              autocomplete="off"
+              spellcheck="false"
+              required
+            />
+            <button type="submit" class="btn btn-secondary" id="btn-lookup">Prüfen</button>
+          </form>
+
+          <div id="lookup-error" class="form-error" hidden></div>
+
+          <div id="lookup-stats-grid" class="stats-card" hidden>
+            <div class="stat-tile">
+              <div class="stat-label">Klicks</div>
+              <div class="stat-value" id="stat-clicks">0</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label">Status</div>
+              <div class="stat-value" id="stat-status">Aktiv</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label">Erstellt am</div>
+              <div class="stat-value is-mono" id="stat-created">–</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label">Ablaufdatum</div>
+              <div class="stat-value is-mono" id="stat-expiry">Nie</div>
+            </div>
+          </div>
+
+          <div id="lookup-detail-bar" class="stats-detail-bar" hidden>
+            <div>
+              <div class="stat-label">Ziel-URL</div>
+              <a id="stat-target-link" class="stats-target-url" href="#" target="_blank" rel="noopener noreferrer"></a>
+            </div>
+            <div class="history-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-lookup-load-qr">QR-Code laden</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-lookup-copy">Kurzlink kopieren</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>WOrLdBEReiser URL Shortener · Hosted on Firebase Spark Free Tier</span>
+      <div class="footer-links">
+        <a href="https://apps.worldbereiser.de/" target="_blank" rel="noopener noreferrer">Appstore</a>
+        <a href="https://worldbereiser.de/" target="_blank" rel="noopener noreferrer">worldbereiser.de</a>
+        <a href="https://github.com/Felix24688/url-shortener" target="_blank" rel="noopener noreferrer">Quellcode</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./vendor/qrcode.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
