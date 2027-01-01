@@ -1,4 +1,4 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import { initializeApp } from "./vendor/firebase/firebase-app.js";
 import {
   getFirestore,
   doc,
@@ -6,7 +6,7 @@ import {
   setDoc,
   serverTimestamp,
   Timestamp,
-} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore-lite.js";
+} from "./vendor/firebase/firebase-firestore-lite.js";
 import {
   loadFirebaseConfig,
   SHORT_DOMAIN,
