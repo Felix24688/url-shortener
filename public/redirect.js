@@ -1,4 +1,3 @@
-import { initializeApp } from "/vendor/firebase/firebase-app.js";
 import {
   getFirestore,
   doc,
@@ -7,7 +6,7 @@ import {
   increment,
   serverTimestamp,
 } from "/vendor/firebase/firebase-firestore-lite.js";
-import { loadFirebaseConfig } from "/firebase-config.js";
+import { initProtectedFirebaseApp } from "/firebase-config.js";
 
 const loadingEl = document.getElementById("state-loading");
 const loadingSubEl = document.getElementById("loading-sub");
@@ -55,8 +54,7 @@ async function runRedirect() {
   }
 
   try {
-    const firebaseConfig = await loadFirebaseConfig();
-    const app = initializeApp(firebaseConfig);
+    const app = await initProtectedFirebaseApp();
     const db = getFirestore(app);
     const ref = doc(db, "links", slug);
     const snap = await getDoc(ref);
@@ -110,6 +108,15 @@ async function runRedirect() {
     window.location.replace(data.url);
   } catch (err) {
     console.error(err);
+    const msg = String(err?.message || "");
+    if (msg.includes("appCheck") || msg.includes("recaptcha") || err?.code === "permission-denied") {
+      showError(
+        "Sicherheitsprüfung",
+        "Bot-Schutz konnte nicht bestätigt werden",
+        "Bitte lade die Seite neu oder erlaube den Sicherheits-Check für url.worldbereiser.de."
+      );
+      return;
+    }
     showError(
       "Verbindungsfehler",
       "Kurzlink konnte nicht geladen werden",

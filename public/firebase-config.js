@@ -1,6 +1,16 @@
+import { initializeApp, getApps } from "/vendor/firebase/firebase-app.js";
+import {
+  initializeAppCheck,
+  ReCaptchaEnterpriseProvider,
+} from "/vendor/firebase/firebase-app-check.js";
+
+// Public reCAPTCHA Enterprise site key restricted to url.worldbereiser.de (+ Firebase hosting domains)
+export const RECAPTCHA_ENTERPRISE_SITE_KEY = "6Ld4KVYuAAAAAH0bv09rtF4V8_f9sdUO-4M7msTP";
+
 // Runtime Firebase config loader via Firebase Hosting's reserved /__/firebase/init.json endpoint
 // Keeps repository free of hardcoded API keys while working on custom domain, web.app, and Firebase Hosting emulator.
 let cachedConfigPromise = null;
+let cachedAppPromise = null;
 
 export function loadFirebaseConfig() {
   if (!cachedConfigPromise) {
@@ -17,6 +27,29 @@ export function loadFirebaseConfig() {
       });
   }
   return cachedConfigPromise;
+}
+
+/**
+ * Initializes the Firebase app once and attaches Firebase App Check (reCAPTCHA Enterprise)
+ * so every Firestore request automatically includes a valid X-Firebase-AppCheck token.
+ */
+export function initProtectedFirebaseApp() {
+  if (!cachedAppPromise) {
+    cachedAppPromise = loadFirebaseConfig()
+      .then((config) => {
+        const app = getApps().length > 0 ? getApps()[0] : initializeApp(config);
+        initializeAppCheck(app, {
+          provider: new ReCaptchaEnterpriseProvider(RECAPTCHA_ENTERPRISE_SITE_KEY),
+          isTokenAutoRefreshEnabled: true,
+        });
+        return app;
+      })
+      .catch((err) => {
+        cachedAppPromise = null;
+        throw err;
+      });
+  }
+  return cachedAppPromise;
 }
 
 // Public canonical shortener base URL shown in generated links and QR codes

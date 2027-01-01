@@ -1,4 +1,3 @@
-import { initializeApp } from "./vendor/firebase/firebase-app.js";
 import {
   getFirestore,
   doc,
@@ -8,7 +7,7 @@ import {
   Timestamp,
 } from "./vendor/firebase/firebase-firestore-lite.js";
 import {
-  loadFirebaseConfig,
+  initProtectedFirebaseApp,
   SHORT_DOMAIN,
   RESERVED_SLUGS,
   SELF_HOSTS,
@@ -18,8 +17,8 @@ import { buildQrSvg, buildQrPngBlob } from "./qr.js";
 let dbPromise = null;
 function getDb() {
   if (!dbPromise) {
-    dbPromise = loadFirebaseConfig()
-      .then((config) => getFirestore(initializeApp(config)))
+    dbPromise = initProtectedFirebaseApp()
+      .then((app) => getFirestore(app))
       .catch((err) => {
         dbPromise = null;
         throw err;
